@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deuda Cero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday money tool, warm but exact
+   IDEA a personal debt-freedom workbook: four phases like chapters, a glass jar that fills
+   PICTURE the "frasco de la libertad" filling with every peso saved or paid
+   COLOUR white / night ink, ultramarine leads, green for victories, coral for debt
+   TYPE Spectral for titles and big figures + Inter for work
+   LAYOUT phone first: title, jar + figures, phase tabs; laptop: jar beside figures, content below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf5);--mut:light-dark(#5b5a66,#a6a6b8);--blue:light-dark(#1d2bd8,#8f98ff);--soft:light-dark(#f1f2fd,#161a2e);--line:light-dark(#e2e3ec,#2a2d42);--green:light-dark(#0b7d55,#52d39c);--coral:light-dark(#d2412c,#ff8b75);--card:light-dark(#ffffff,#12152a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.big{font-family:Spectral,Georgia,serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,5vw,34px)}h3{font-size:21px;margin-bottom:10px}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+.mut{color:var(--mut)}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--blue);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(16px,4vw,48px);align-items:center}
+.hero h1{font-size:clamp(36px,7vw,52px)}
+.hero p{margin:6px 0 0;opacity:.88}
+.jarbox{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center}
+.jar{width:120px;height:150px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.figs div{border-top:1px solid rgba(255,255,255,.35);padding-top:6px}
+.figs b{display:block;font:700 clamp(22px,4vw,30px)/1.1 Spectral,Georgia,serif}
+.figs span{font-size:13px;opacity:.9}
+.sample{margin-top:14px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sample button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer;min-height:36px}
+@media(max-width:700px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:380px){.jarbox{grid-template-columns:90px minmax(0,1fr)}.jar{width:90px;height:115px}}
+</style>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Deuda Cero</h1>
+      <p>Tu camino de 4 fases hacia la libertad financiera.</p>
+      <div class="sample" id="sampleNote"></div>
+    </div>
+    <div class="jarbox">
+      <svg class="jar" viewBox="0 0 120 150" aria-label="Frasco de la libertad">
+        <defs><clipPath id="jc"><path d="M22 34 Q14 40 14 54 V128 Q14 142 30 142 H90 Q106 142 106 128 V54 Q106 40 98 34 Z"/></clipPath></defs>
+        <rect x="26" y="14" width="68" height="20" rx="5" fill="#fff" opacity=".9"/>
+        <rect x="26" y="22" width="68" height="3" fill="#1d2bd8" opacity=".35"/>
+        <g clip-path="url(#jc)"><rect x="0" y="0" width="120" height="150" fill="rgba(255,255,255,.12)"/>
+          <g id="liquid" style="transition:transform .9s ease" transform="translate(0,150)">
+            <path d="M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 V160 H0Z" fill="#52d39c"/>
+            <circle cx="40" cy="40" r="7" fill="#ffd34d"/><circle cx="70" cy="56" r="7" fill="#ffd34d"/><circle cx="52" cy="80" r="7" fill="#ffd34d"/>
+          </g></g>
+        <path d="M22 34 Q14 40 14 54 V128 Q14 142 30 142 H90 Q106 142 106 128 V54 Q106 40 98 34 Z" fill="none" stroke="#fff" stroke-width="3"/>
+        <path d="M24 56 V120" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+      </svg>
+      <div class="figs" id="heroFigs"></div>
+    </div>
+  </div>
+</header>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:64px;text-decoration:none;color:var(--mut);font-size:13px;line-height:1.2;text-align:center;padding:6px 2px}
+nav.tabs a b{font:700 18px Spectral,Georgia,serif}
+nav.tabs a[aria-current=page]{color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
+@media(min-width:900px){nav.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)}body{padding-bottom:0}}
+.phase{display:none}.phase.on{display:block}
+.lead{margin:6px 0 22px;color:var(--mut);max-width:62ch}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--soft);border-radius:14px;padding:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{flex:1}.row small{display:block;color:var(--mut);font-size:13px}
+.x{border:0;background:transparent;color:var(--mut);font-size:20px;width:36px;height:36px;border-radius:8px;cursor:pointer;flex:none}
+.x:hover{background:var(--line);color:var(--coral)}
+form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:12px}
+input,select,textarea{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;width:100%}
+textarea{min-height:80px;grid-column:1/-1}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn{font:600 15px Inter,system-ui,sans-serif;background:var(--blue);color:var(--bg);border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}.chk input{width:22px;min-height:22px;height:22px}
+.tag{font-size:12px;border-radius:6px;padding:2px 7px;background:var(--line);color:var(--ink);white-space:nowrap}
+.tag.h{background:color-mix(in srgb,var(--coral) 20%,transparent)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:14px;margin-bottom:22px}
+.kpis div{border-top:2px solid var(--ink);padding-top:8px}
+.kpis b{display:block;font:700 clamp(24px,4vw,30px)/1.1 Spectral,Georgia,serif}
+.kpis span{font-size:13px;color:var(--mut)}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:7px;transition:width .6s}
+.bar i.over{background:var(--coral)}.bar i.ok{background:var(--green)}
+.target{border:2px solid var(--blue);border-radius:14px;padding:18px;margin-bottom:16px}
+.target .big{font-size:clamp(30px,6vw,40px)}
+.snow .row{padding:12px 0}.snow .n{font:700 20px Spectral,Georgia,serif;width:30px;flex:none;color:var(--mut)}
+.snow .done{opacity:.55;text-decoration:line-through}
+.tip{padding:10px 0;border-bottom:1px solid var(--line)}.tip:last-child{border:0}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:92vw}
+.toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+</style>
+<nav class="tabs" aria-label="Fases">
+  <a href="#espejo"><b>1</b>Espejo</a>
+  <a href="#ataque"><b>2</b>Ataque</a>
+  <a href="#frasco"><b>3</b>Hábito</a>
+  <a href="#mapa"><b>4</b>Mapa</a>
+</nav>
+
+<main class="band"><div class="wrap">
+
+<section class="phase" id="p-espejo">
+  <h2>Fase 1 · Espejo de la realidad</h2>
+  <p class="lead">Ubica dónde está cada deuda, cada gasto hormiga y cada fuga de dinero.</p>
+  <div class="kpis" id="k1"></div>
+  <div class="grid2">
+    <div class="panel"><h3>Ingreso mensual</h3>
+      <input id="ingreso" type="number" min="0" step="any" inputmode="decimal" aria-label="Ingreso mensual">
+      <h3 style="margin-top:22px">Mis deudas</h3><div id="lDeudas"></div>
+      <form class="add" data-f="deuda"><input name="nombre" placeholder="Nombre" required><input name="saldo" type="number" step="any" min="1" placeholder="Saldo $" required><input name="minimo" type="number" step="any" min="0" placeholder="Pago mínimo $"><button class="btn">Agregar deuda</button></form>
+    </div>
+    <div class="panel"><h3>Pagos fijos del mes</h3><div id="lFacturas"></div>
+      <form class="add" data-f="factura"><input name="nombre" placeholder="Renta, luz…" required><input name="monto" type="number" step="any" min="0" placeholder="Monto $" required><input name="dia" type="number" min="1" max="31" placeholder="Día de pago"><select name="tipo"><option value="necesidad">Necesidad</option><option value="deseo">Deseo</option></select><button class="btn">Agregar pago</button></form>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:20px"><h3>Gastos de este mes</h3><div id="lGastos"></div>
+    <form class="add" data-f="gasto"><input name="desc" placeholder="¿En qué gastaste?" required><input name="monto" type="number" step="any" min="0" placeholder="Monto $" required><select name="tipo"><option value="necesidad">Necesidad</option><option value="deseo">Deseo</option></select><input name="fecha" type="date"><label class="chk"><input type="checkbox" name="hormiga"> Gasto hormiga</label><button class="btn">Agregar gasto</button></form>
+  </div>
+</section>
+
+<section class="phase" id="p-ataque">
+  <h2>Fase 2 · Estrategia de ataque</h2>
+  <p class="lead">Bola de nieve + regla 50/30/20: pagas el mínimo en todas y atacas la deuda más débil con todo lo extra.</p>
+  <div id="objetivo"></div>
+  <div class="grid2">
+    <div class="panel snow"><h3>Orden de ataque</h3><div id="lSnow"></div>
+      <form class="add" data-f="pago"><select name="deuda" id="selDeuda" aria-label="Deuda"></select><input name="monto" type="number" step="any" min="1" placeholder="Pago $" required><button class="btn">Registrar pago</button></form>
+    </div>
+    <div class="panel"><h3>Regla 50/30/20 este mes</h3><div id="regla"></div></div>
+  </div>
+</section>
+
+<section class="phase" id="p-frasco">
+  <h2>Fase 3 · El hábito del dominio</h2>
+  <p class="lead">Cada peso ahorrado o pagado cae en tu frasco de la libertad. Es una victoria visible que entrena tu mente.</p>
+  <div class="kpis" id="k3"></div>
+  <div class="grid2">
+    <div class="panel"><h3>Victorias</h3>
+      <form class="add" data-f="victoria" style="margin:0 0 10px"><input name="nota" placeholder="¿Qué lograste?" required><input name="monto" type="number" step="any" min="1" placeholder="Ahorro $" required><button class="btn">Al frasco</button></form>
+      <div id="lVict"></div>
+      <label class="mut" style="display:block;margin-top:14px;font-size:14px">Meta del frasco<input id="meta" type="number" min="1" step="any" inputmode="decimal"></label>
+    </div>
+    <div class="panel"><h3>Bitácora semanal</h3>
+      <form class="add" data-f="bitacora" style="margin:0 0 10px"><textarea name="texto" placeholder="¿Cómo te fue esta semana con tu dinero? ¿Qué aprendiste?" required></textarea><button class="btn">Guardar semana</button></form>
+      <div id="lBit"></div>
+    </div>
+  </div>
+</section>
+
+<section class="phase" id="p-mapa">
+  <h2>Fase 4 · La prueba de fuego</h2>
+  <p class="lead">Tu mapa de control mensual y el balance de misión: mides, ajustas y consolidas.</p>
+  <label class="mut" style="font-size:14px">Mes <input id="mes" type="month" style="max-width:220px;display:block"></label>
+  <div class="grid2" style="margin-top:16px">
+    <div class="panel"><h3>Mapa de control</h3><div id="mapa"></div></div>
+    <div class="panel"><h3>Pagos fijos del mes</h3><div id="checkFact"></div></div>
+  </div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="panel"><h3>Balance de misión</h3><div id="mision"></div></div>
+    <div class="panel"><h3>Ajustes sugeridos</h3><div id="ajustes"></div></div>
+  </div>
+</section>
+
+</div></main>
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Deshacer</button></div>
+
+<script>
+{
+const KEY='deudacero-v1';
+const pad=n=>String(n).padStart(2,'0');
+const today=new Date();
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const mesAct=hoy().slice(0,7);
+const pm=new Date(today.getFullYear(),today.getMonth()-1,1);
+const mesPrev=pm.getFullYear()+'-'+pad(pm.getMonth()+1);
+const dia=k=>mesAct+'-'+pad(Math.min(k,today.getDate()));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fmt=n=>'$'+(Math.round(n*100)/100).toLocaleString('es-MX',{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
+const $=id=>document.getElementById(id);
+
+const ejemplo=()=>({ejemplo:true,ingreso:18000,meta:5000,
+ deudas:[{id:'d1',nombre:'Tarjeta departamental',inicial:4500,minimo:350},{id:'d2',nombre:'Préstamo de mi primo',inicial:1500,minimo:300},{id:'d3',nombre:'Tarjeta de crédito',inicial:14000,minimo:900},{id:'d4',nombre:'Crédito del celular',inicial:5000,minimo:450}],
+ pagos:[{id:uid(),deuda:'d1',monto:1300,fecha:mesPrev+'-10'},{id:uid(),deuda:'d3',monto:1200,fecha:mesPrev+'-15'},{id:uid(),deuda:'d4',monto:400,fecha:mesPrev+'-20'},{id:uid(),deuda:'d4',monto:450,fecha:dia(2)}],
+ facturas:[{id:uid(),nombre:'Renta',monto:6000,dia:1,tipo:'necesidad',pagado:{[mesAct]:true}},{id:uid(),nombre:'Luz',monto:450,dia:12,tipo:'necesidad',pagado:{}},{id:uid(),nombre:'Internet',monto:399,dia:15,tipo:'necesidad',pagado:{}},{id:uid(),nombre:'Plan del teléfono',monto:299,dia:20,tipo:'necesidad',pagado:{}},{id:uid(),nombre:'Streaming',monto:219,dia:22,tipo:'deseo',pagado:{}}],
+ gastos:[{id:uid(),desc:'Supermercado',monto:1450,tipo:'necesidad',hormiga:false,fecha:dia(1)},{id:uid(),desc:'Café de la mañana',monto:55,tipo:'deseo',hormiga:true,fecha:dia(1)},{id:uid(),desc:'Transporte',monto:300,tipo:'necesidad',hormiga:false,fecha:dia(2)},{id:uid(),desc:'Antojo en la tienda',monto:38,tipo:'deseo',hormiga:true,fecha:dia(2)},{id:uid(),desc:'Café de la mañana',monto:55,tipo:'deseo',hormiga:true,fecha:dia(3)},{id:uid(),desc:'Comida fuera',monto:280,tipo:'deseo',hormiga:false,fecha:dia(3)},{id:uid(),desc:'Farmacia',monto:190,tipo:'necesidad',hormiga:false,fecha:dia(3)}],
+ victorias:[{id:uid(),nota:'Vendí ropa que no usaba',monto:500,fecha:mesPrev+'-08'},{id:uid(),nota:'Una semana sin café fuera',monto:250,fecha:mesPrev+'-22'},{id:uid(),nota:'Cancelé una suscripción',monto:150,fecha:dia(1)}],
+ bitacora:[{id:uid(),fecha:mesPrev+'-28',texto:'Liquidé casi la mitad de la tarjeta departamental. Me cuesta no comprar café, pero ya lo anoto.'}]});
+const vacio=()=>({ejemplo:false,ingreso:0,meta:5000,deudas:[],pagos:[],facturas:[],gastos:[],victorias:[],bitacora:[]});
+
+let S,undo=null;
+const boot=d=>{S=d&&d.deudas?d:null;if(!S){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}}if(!S||!S.deudas)S=ejemplo();render();route()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()};
+window.claude?.hot?.snapshot?.(()=>S);
+
+const pagado=id=>sum(S.pagos.filter(p=>p.deuda===id),p=>p.monto);
+const saldo=d=>Math.max(0,d.inicial-pagado(d.id));
+const enMes=(a,m)=>a.filter(x=>(x.fecha||'').slice(0,7)===m);
+const snowOrder=()=>[...S.deudas].sort((a,b)=>(saldo(a)===0)-(saldo(b)===0)||saldo(a)-saldo(b));
+const tot=m=>{const fac=S.facturas,g=enMes(S.gastos,m);
+ const nec=sum(fac.filter(f=>f.tipo!=='deseo'),f=>f.monto)+sum(g.filter(x=>x.tipo==='necesidad'),x=>x.monto);
+ const des=sum(fac.filter(f=>f.tipo==='deseo'),f=>f.monto)+sum(g.filter(x=>x.tipo==='deseo'),x=>x.monto);
+ const aho=sum(enMes(S.pagos,m),p=>p.monto)+sum(enMes(S.victorias,m),v=>v.monto);
+ const hor=g.filter(x=>x.hormiga);return{nec,des,aho,hor:sum(hor,x=>x.monto),horN:hor.length}};
+
+function render(){
+ const ini=sum(S.deudas,d=>d.inicial),rest=sum(S.deudas,saldo),pag=ini-rest,pct=ini?pag/ini:0;
+ const frasco=sum(S.victorias,v=>v.monto)+pag;
+ const t=tot(mesAct);
+ $('sampleNote').innerHTML=S.ejemplo?'<span>Estás viendo datos de ejemplo.</span><button id="limpiar">Empezar con mis datos</button>':'<button id="ejemplo">Ver datos de ejemplo</button>';
+ $('heroFigs').innerHTML=`<div><b class="num">${Math.round(pct*100)}%</b><span>de tu deuda eliminada</span></div><div><b class="num">${fmt(rest)}</b><span>deuda restante</span></div><div><b class="num">${fmt(frasco)}</b><span>en tu frasco</span></div><div><b class="num">${fmt(t.hor)}</b><span>gastos hormiga del mes</span></div>`;
+ const fill=Math.min(1,frasco/(S.meta||1));$('liquid').setAttribute('transform',`translate(0,${(142-fill*108).toFixed(1)})`);
+
+ // Fase 1
+ const ing=$('ingreso');if(document.activeElement!==ing)ing.value=S.ingreso||'';
+ $('k1').innerHTML=`<div><b class="num">${fmt(rest)}</b><span>deuda total (${S.deudas.filter(d=>saldo(d)>0).length} deudas)</span></div><div><b class="num">${fmt(sum(S.facturas,f=>f.monto))}</b><span>pagos fijos al mes</span></div><div><b class="num">${fmt(t.hor)}</b><span>${t.horN} gastos hormiga este mes</span></div><div><b class="num">${fmt(t.hor*12)}</b><span>fuga al año si sigues igual</span></div>`;
+ $('lDeudas').innerHTML=S.deudas.map(d=>`<div class="row"><div class="t">${esc(d.nombre)}<small>Mínimo ${fmt(d.minimo||0)}</small></div><span class="num">${fmt(saldo(d))}</span><button class="x" data-del="deudas:${esc(d.id)}" aria-label="Borrar">×</button></div>`).join('')||'<p class="mut">Aún no tienes deudas registradas.</p>';
+ $('lFacturas').innerHTML=[...S.facturas].sort((a,b)=>(a.dia||99)-(b.dia||99)).map(f=>`<div class="row"><div class="t">${esc(f.nombre)}<small>${f.dia?'Día '+esc(f.dia):'Sin fecha'} · ${f.tipo==='deseo'?'Deseo':'Necesidad'}</small></div><span class="num">${fmt(f.monto)}</span><button class="x" data-del="facturas:${esc(f.id)}" aria-label="Borrar">×</button></div>`).join('')||'<p class="mut">Agrega renta, luz, teléfono…</p>';
+ $('lGastos').innerHTML=enMes(S.gastos,mesAct).sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(g=>`<div class="row"><div class="t">${esc(g.desc)} ${g.hormiga?'<span class="tag h">hormiga</span>':''}<small>${esc(g.fecha.slice(8))}/${esc(g.fecha.slice(5,7))} · ${g.tipo==='deseo'?'Deseo':'Necesidad'}</small></div><span class="num">${fmt(g.monto)}</span><button class="x" data-del="gastos:${esc(g.id)}" aria-label="Borrar">×</button></div>`).join('')||'<p class="mut">Sin gastos este mes.</p>';
+
+ // Fase 2
+ const I=S.ingreso||0,mins=sum(S.deudas.filter(d=>saldo(d)>0),d=>d.minimo),extra=Math.max(0,I*.2-mins),ord=snowOrder(),obj=ord.find(d=>saldo(d)>0);
+ $('objetivo').innerHTML=obj?`<div class="target"><span class="mut">Tu objetivo ahora: la deuda más débil</span><div class="big">${esc(obj.nombre)}</div><p style="margin:8px 0 0">Saldo <b class="num">${fmt(saldo(obj))}</b>. Paga el mínimo en las demás y pon aquí <b class="num">${fmt((obj.minimo||0)+extra)}</b> al mes (su mínimo + ${fmt(extra)} extra de tu 20%). ${(obj.minimo||0)+extra>0?`La eliminas en unos <b>${Math.ceil(saldo(obj)/((obj.minimo||0)+extra))} meses</b>.`:''}</p>${I*.2<mins?`<p style="color:var(--coral);margin:8px 0 0">Tus mínimos (${fmt(mins)}) superan tu 20% (${fmt(I*.2)}). Revisa tus deseos en la regla 50/30/20.</p>`:''}</div>`:`<div class="target"><div class="big">¡Sin deudas!</div><p>Todo tu 20% va ahora al ahorro.</p></div>`;
+ $('lSnow').innerHTML=ord.map((d,i)=>{const s=saldo(d),p=d.inicial?(d.inicial-s)/d.inicial:0;return`<div class="row ${s===0?'done':''}"><span class="n">${i+1}</span><div class="t">${esc(d.nombre)}<div class="bar"><i class="ok" style="width:${(p*100).toFixed(1)}%"></i></div><small>${s===0?'Eliminada':Math.round(p*100)+'% pagado'}</small></div><span class="num">${fmt(s)}</span></div>`}).join('')||'<p class="mut">Registra tus deudas en la fase 1.</p>';
+ const sel=$('selDeuda'),cur=sel.value;sel.innerHTML=ord.filter(d=>saldo(d)>0).map(d=>`<option value="${esc(d.id)}">${esc(d.nombre)}</option>`).join('');if(cur)sel.value=cur;if(!sel.value&&obj)sel.value=obj.id;
+ const R=[['Necesidades',t.nec,.5],['Deseos',t.des,.3],['Ahorro y deudas',t.aho,.2]];
+ $('regla').innerHTML=I?R.map(([n,v,p])=>{const meta=I*p,r=meta?v/meta:0,ah=p===.2;return`<div style="margin-bottom:14px"><div class="row" style="border:0;padding:0"><b>${n} <span class="mut" style="font-weight:400">${p*100}%</span></b><span class="num">${fmt(v)} / ${fmt(meta)}</span></div><div class="bar"><i class="${ah?(r>=1?'ok':''):(r>1?'over':'')}" style="width:${Math.min(100,r*100).toFixed(1)}%"></i></div><small class="mut">${ah?(r>=1?'¡Meta cumplida!':'Faltan '+fmt(meta-v)):(r>1?'Te pasaste por '+fmt(v-meta):'Te quedan '+fmt(meta-v))}</small></div>`}).join(''):'<p class="mut">Escribe tu ingreso mensual en la fase 1.</p>';
+
+ // Fase 3
+ const vMes=sum(enMes(S.victorias,mesAct),v=>v.monto);
+ const mt=$('meta');if(document.activeElement!==mt)mt.value=S.meta||'';
+ $('k3').innerHTML=`<div><b class="num">${fmt(frasco)}</b><span>en el frasco (ahorros + deuda pagada)</span></div><div><b class="num">${Math.round(fill*100)}%</b><span>de tu meta de ${fmt(S.meta||0)}</span></div><div><b class="num">${fmt(vMes)}</b><span>ahorrado este mes</span></div><div><b class="num">${S.victorias.length+S.pagos.length}</b><span>victorias en total</span></div>`;
+ $('lVict').innerHTML=[...S.victorias].sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(v=>`<div class="row"><div class="t">${esc(v.nota)}<small>${esc(v.fecha)}</small></div><span class="num" style="color:var(--green)">+${fmt(v.monto)}</span><button class="x" data-del="victorias:${esc(v.id)}" aria-label="Borrar">×</button></div>`).join('')||'<p class="mut">Tu primera victoria te espera.</p>';
+ $('lBit').innerHTML=[...S.bitacora].sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(b=>`<div class="row"><div class="t"><small>Semana del ${esc(b.fecha)}</small>${esc(b.texto)}</div><button class="x" data-del="bitacora:${esc(b.id)}" aria-label="Borrar">×</button></div>`).join('')||'<p class="mut">Escribe tu primera bitácora.</p>';
+
+ // Fase 4
+ const m=$('mes').value||mesAct,tm=tot(m),gastado=tm.nec+tm.des,bal=I-gastado-tm.aho;
+ $('mapa').innerHTML=[['Ingreso',I],['Necesidades',-tm.nec],['Deseos',-tm.des],['Ahorro y pagos a deudas',-tm.aho]].map(([n,v])=>`<div class="row"><span>${n}</span><span class="num">${fmt(v)}</span></div>`).join('')+`<div class="row"><b>Queda libre</b><b class="num" style="color:${bal<0?'var(--coral)':'var(--green)'}">${fmt(bal)}</b></div><div class="row"><span class="mut">Gastos hormiga (${tm.horN})</span><span class="num mut">${fmt(tm.hor)}</span></div>`;
+ $('checkFact').innerHTML=[...S.facturas].sort((a,b)=>(a.dia||99)-(b.dia||99)).map(f=>`<label class="row chk" style="white-space:normal"><input type="checkbox" data-paid="${esc(f.id)}" ${f.pagado&&f.pagado[m]?'checked':''}><span class="t">${esc(f.nombre)}<small>${f.dia?'Día '+esc(f.dia):''}</small></span><span class="num">${fmt(f.monto)}</span></label>`).join('')||'<p class="mut">Sin pagos fijos.</p>';
+ const elim=S.deudas.filter(d=>saldo(d)===0).length;
+ $('mision').innerHTML=`<div class="bar" style="height:20px"><i class="ok" style="width:${(pct*100).toFixed(1)}%"></i></div><p class="mut" style="margin:4px 0 10px">${Math.round(pct*100)}% de tu deuda eliminada</p>`+[['Deuda al empezar',fmt(ini)],['Ya pagaste',fmt(pag)],['Te falta',fmt(rest)],['Deudas eliminadas',elim+' de '+S.deudas.length],['Bitácoras escritas',S.bitacora.length]].map(([a,b])=>`<div class="row"><span>${a}</span><span class="num">${b}</span></div>`).join('');
+ const tips=[];
+ if(!I)tips.push('Escribe tu ingreso mensual para medir tu mes.');
+ if(I&&tm.des>I*.3)tips.push(`Tus deseos superan el 30%. Recorta ${fmt(tm.des-I*.3)} para volver a la regla.`);
+ if(tm.hor>0)tips.push(`Tus gastos hormiga suman ${fmt(tm.hor)} este mes. Al año serían ${fmt(tm.hor*12)}: casi ${obj&&saldo(obj)?Math.max(1,Math.round(tm.hor*12/saldo(obj)*100))+'% de '+esc(obj.nombre):'un buen ahorro'}.`);
+ if(I&&tm.aho<I*.2)tips.push(`Te faltan ${fmt(I*.2-tm.aho)} para cumplir tu 20% de ataque y ahorro.`);
+ if(I&&bal<0)tips.push('Gastaste más de lo que ganaste. Revisa qué deseo puedes pausar el próximo mes.');
+ const sinPagar=S.facturas.filter(f=>!(f.pagado&&f.pagado[m]));if(sinPagar.length)tips.push(`Te quedan ${sinPagar.length} pagos fijos por marcar (${fmt(sum(sinPagar,f=>f.monto))}).`);
+ if(!tips.length)tips.push('¡Mes en orden! Consolida: mantén el plan y sube tu meta del frasco.');
+ $('ajustes').innerHTML=tips.map(x=>`<div class="tip">${x}</div>`).join('');
+}
+
+let tt;
+const toast=(msg,canUndo)=>{$('tMsg').textContent=msg;$('tUndo').style.display=canUndo?'':'none';$('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>{$('toast').style.display='none'},5000)};
+$('tUndo').onclick=()=>{if(undo){S=undo;undo=null;save();$('toast').style.display='none'}};
+
+document.addEventListener('click',e=>{
+ if(e.target.id==='limpiar'){undo=JSON.parse(JSON.stringify(S));S=vacio();save();toast('Listo: empiezas desde cero.',true);return}
+ if(e.target.id==='ejemplo'){undo=JSON.parse(JSON.stringify(S));S=ejemplo();save();return}
+ const b=e.target.closest('[data-del]');if(!b)return;
+ const [c,id]=b.dataset.del.split(':');undo=JSON.parse(JSON.stringify(S));
+ S[c]=S[c].filter(x=>x.id!==id);if(c==='deudas')S.pagos=S.pagos.filter(p=>p.deuda!==id);
+ save();toast('Eliminado.',true);
+});
+document.addEventListener('change',e=>{const p=e.target.dataset.paid;if(!p)return;const f=S.facturas.find(x=>x.id===p);const m=$('mes').value||mesAct;f.pagado=f.pagado||{};f.pagado[m]=e.target.checked;save()});
+$('ingreso').addEventListener('input',e=>{S.ingreso=+e.target.value||0;save()});
+$('meta').addEventListener('input',e=>{S.meta=+e.target.value||0;save()});
+$('mes').value=mesAct;$('mes').addEventListener('change',render);
+
+document.addEventListener('submit',e=>{
+ const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();
+ const v=Object.fromEntries(new FormData(f)),n=x=>Math.max(0,+x||0),k=f.dataset.f;S.ejemplo=S.ejemplo&&true;
+ if(k==='deuda')S.deudas.push({id:uid(),nombre:v.nombre.trim(),inicial:n(v.saldo),minimo:n(v.minimo)});
+ if(k==='factura')S.facturas.push({id:uid(),nombre:v.nombre.trim(),monto:n(v.monto),dia:v.dia?Math.min(31,n(v.dia)):'',tipo:v.tipo,pagado:{}});
+ if(k==='gasto')S.gastos.push({id:uid(),desc:v.desc.trim(),monto:n(v.monto),tipo:v.tipo,hormiga:!!v.hormiga,fecha:v.fecha||hoy()});
+ if(k==='victoria'){S.victorias.push({id:uid(),nota:v.nota.trim(),monto:n(v.monto),fecha:hoy()});toast('¡Victoria! +'+fmt(n(v.monto))+' al frasco.')}
+ if(k==='bitacora')S.bitacora.push({id:uid(),texto:v.texto.trim(),fecha:hoy()});
+ if(k==='pago'){const d=S.deudas.find(x=>x.id===v.deuda);if(!d)return;const a=Math.min(n(v.monto),saldo(d));if(!a)return;S.pagos.push({id:uid(),deuda:d.id,monto:a,fecha:hoy()});
+  toast(saldo(d)-a<=0?'¡Deuda eliminada: '+d.nombre+'! La bola de nieve crece.':'Pago registrado: +'+fmt(a)+' a tu libertad.')}
+ f.reset();save();
+});
+
+const tabs=['espejo','ataque','frasco','mapa'];
+function route(){const h=location.hash.slice(1),cur=tabs.includes(h)?h:'espejo';
+ tabs.forEach(t=>{$('p-'+t).classList.toggle('on',t===cur)});
+ document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+window.addEventListener('hashchange',()=>{route();scrollTo({top:0})});
+
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
